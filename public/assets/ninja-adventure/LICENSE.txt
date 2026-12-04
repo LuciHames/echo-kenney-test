@@ -1,0 +1,14 @@
+Ninja Adventure - Asset Pack, par Pixel-boy (https://pixel-boy.itch.io/ninja-adventure-asset-pack)
+
+Licence : Creative Commons Zero (CC0) — http://creativecommons.org/publicdomain/zero/1.0/
+L'auteur indique sur la page du pack que toutes les ressources peuvent être utilisées librement,
+y compris dans un projet commercial, sans obligation de crédit (un crédit est apprécié).
+
+Fichiers copiés depuis le projet Godot 4 de l'auteur :
+https://github.com/pixel-boy/NinjaAdventure (commit 6ac78232d5aedcc85ce5f27d060ea92366f7c24a)
+  content/character/samurai_blue/sprite.png      -> characters/samurai_blue.png
+  content/character/samurai_green/samurai_green.png -> characters/samurai_green.png
+  content/character/ninja_blue/sprite.png        -> characters/ninja_blue.png
+
+Format : 4 colonnes (face, dos, gauche, droite) x 7 lignes d'images de 16 px.
+Lignes 0-3 : marche ; 4 : bras tendus ; 5 : saut ; 6 : poses spéciales.

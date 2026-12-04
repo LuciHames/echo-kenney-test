@@ -1,17 +1,17 @@
 import Phaser from 'phaser';
 import { Character } from './Character';
 import { ECHO_ALPHA, ECHO_TINT } from './config';
-import type { Vec2 } from './movement';
+import type { Sample } from './Recorder';
 
 /**
- * Rejoue une trajectoire enregistrée, une position par pas de simulation,
- * en cyan semi-transparent.
+ * Rejoue un enregistrement, un échantillon par pas de simulation
+ * (position + geste), en cyan semi-transparent.
  */
 export class Echo {
   readonly character: Character;
   private index = 0;
 
-  constructor(scene: Phaser.Scene, private readonly samples: Vec2[]) {
+  constructor(scene: Phaser.Scene, private readonly samples: Sample[]) {
     this.character = new Character(scene, samples[0], true);
     this.character.setAlpha(ECHO_ALPHA).sprite.setTint(ECHO_TINT);
   }
@@ -22,8 +22,9 @@ export class Echo {
 
   step(dt: number): void {
     this.index = Math.min(this.index + 1, this.samples.length - 1);
-    this.character.position = this.samples[this.index];
-    this.character.step(dt);
+    const { x, y, action, facing } = this.samples[this.index];
+    this.character.position = { x, y };
+    this.character.step(dt, action, facing);
   }
 
   destroy(): void {

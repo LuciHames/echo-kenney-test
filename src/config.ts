@@ -27,8 +27,22 @@ export const ECHO_ALPHA = 0.55;
 
 /** Cycle de marche : une image toutes les STRIDE unités parcourues. */
 export const STRIDE = 20;
-/** Images du cycle (voir walkFrames.ts) : neutre, pied gauche levé, neutre, pied droit levé. */
-export const WALK_CYCLE = [0, 1, 0, 2];
+
+/**
+ * Personnages Ninja Adventure (CC0) : planche de 4 colonnes × 7 lignes d'images de 16 px.
+ * Colonnes : face, dos, gauche, droite. Lignes 0-3 : marche ; 4 : bras tendus ;
+ * 5 : saut ; 6 : poses spéciales (de face).
+ */
+export const CHARACTER_KEY = 'character';
+export const CHARACTER_PATH = 'assets/ninja-adventure/characters/samurai_blue.png';
+export const SHEET_COLUMNS = 4;
+export const DIRECTION_COLUMN = { down: 0, up: 1, left: 2, right: 3 } as const;
+export const WALK_ROWS = [0, 1, 2, 3]; // la ligne 0 sert aussi d'image de repos
+export const PUSH_ROW = 4; // bras tendus vers l'avant
+/** Salut : main levée (ligne 6, colonne 3) en alternance avec la pose de repos de face. */
+export const SALUTE_FRAMES = [6 * SHEET_COLUMNS + 3, 0];
+export const SALUTE_DURATION = 0.9; // s
+export const SALUTE_FRAME_TIME = 0.15; // s par image
 
 /**
  * Spritesheet Tiny Dungeon (Tilemap/tilemap_packed.png : 12 × 11 tuiles de 16 px).
@@ -51,5 +65,4 @@ export const FRAMES = {
   wallBottomRight: 27,
   doorClosed: 45,
   doorOpen: 9,
-  hero: 96, // chevalier en armure grise : se détache du sable orange (le héros 85 s’y confondait)
 } as const;
