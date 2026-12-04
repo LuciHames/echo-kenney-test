@@ -4,27 +4,27 @@ import { ECHO_ALPHA, ECHO_TINT } from './config';
 import type { Sample } from './Recorder';
 
 /**
- * Rejoue un enregistrement, un échantillon par pas de simulation
- * (position + geste), en cyan semi-transparent.
+ * Rejoue une boucle enregistrée depuis son premier instant, un échantillon par pas
+ * (position + geste), en cyan semi-transparent. Après le dernier échantillon,
+ * l'écho reste immobile là où il s'est arrêté (et continue de peser sur une plaque).
+ * Il n'a pas de collision : il repasse où il est passé, même si le monde a changé.
  */
 export class Echo {
   readonly character: Character;
-  private index = 0;
+  private tick = 0;
 
   constructor(scene: Phaser.Scene, private readonly samples: Sample[]) {
     this.character = new Character(scene, samples[0], true);
     this.character.setAlpha(ECHO_ALPHA).sprite.setTint(ECHO_TINT);
   }
 
-  get finished(): boolean {
-    return this.index >= this.samples.length - 1;
-  }
-
-  step(dt: number): void {
-    this.index = Math.min(this.index + 1, this.samples.length - 1);
-    const { x, y, action, facing } = this.samples[this.index];
-    this.character.position = { x, y };
-    this.character.step(dt, action, facing);
+  /** Avance d'un pas ; `tick` est le numéro du pas dans la boucle en cours. */
+  step(dt: number, tick: number): void {
+    this.tick = Math.min(tick, this.samples.length - 1);
+    const sample = this.samples[this.tick];
+    const ended = tick >= this.samples.length - 1;
+    this.character.position = { x: sample.x, y: sample.y };
+    this.character.step(dt, ended ? 'none' : sample.action, sample.facing);
   }
 
   destroy(): void {

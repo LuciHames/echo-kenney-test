@@ -19,11 +19,19 @@ export const WALK_START_SPEED = 25; // passe en « marche » au-dessus
 export const WALK_STOP_SPEED = 12; // repasse au « repos » en dessous
 export const DIRECTION_MARGIN = 1.25; // l'autre axe doit dominer de 25 % pour changer de direction
 
-/** Écho. */
-export const ECHO_SAMPLE_RATE = STEP_RATE; // une position par pas, soit 60 par seconde
-export const ECHO_DURATION = 20; // secondes
+/** Boucles et échos : une boucle dure LOOP_SECONDS ; l'écho rejoue un échantillon par pas. */
+export const LOOP_SECONDS = 20;
+export const LOOP_STEPS = LOOP_SECONDS * STEP_RATE;
+export const MIN_ECHO_SECONDS = 0.5; // une boucle plus courte ne devient pas un écho
 export const ECHO_TINT = 0x00ffff;
 export const ECHO_ALPHA = 0.55;
+
+/** Interactions. */
+export const PUSH_DELAY = 0.2; // s à forcer contre une pierre avant qu'elle bouge
+export const PUSH_ALIGN = 18; // unités : écart maximal entre le joueur et l'axe de la pierre
+export const STONE_MOVE_TIME = 0.25; // s pour glisser d'une case
+export const PICKUP_RADIUS = 22; // unités : distance pour ramasser la clé
+export const EXIT_RADIUS = 18; // unités : distance au centre de la sortie
 
 /** Cycle de marche : une image toutes les STRIDE unités parcourues. */
 export const STRIDE = 20;
@@ -65,4 +73,5 @@ export const FRAMES = {
   wallBottomRight: 27,
   doorClosed: 45,
   doorOpen: 9,
+  exit: 39, // escalier qui descend
 } as const;
