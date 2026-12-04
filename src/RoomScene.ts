@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { Character } from './Character';
 import { moveAndCollide } from './collision';
-import { ECHO_DURATION, FRAMES, SHEET_KEY, SHEET_PATH, SOURCE_TILE, TILE_SCALE } from './config';
+import { ECHO_DURATION, FRAMES, SHEET_KEY, SHEET_PATH, SOURCE_TILE, STEP, TILE, TILE_SCALE } from './config';
 import { Echo } from './Echo';
 import { Joystick } from './Joystick';
 import { clampUnit, stepVelocity, type Vec2 } from './movement';
@@ -9,6 +9,8 @@ import { Recorder } from './Recorder';
 import { Room, type Cell } from './room';
 
 const PLAYER_HALF_SIZE = 15; // boîte de collision de 30 × 30 unités
+const PLATE_HALF_SIZE = 18; // partie visible de la plaque (12 px sur 16)
+const MAX_STEPS_PER_FRAME = 5; // évite l'emballement si l'onglet a été en pause
 
 export class RoomScene extends Phaser.Scene {
   private room = new Room();
@@ -20,6 +22,7 @@ export class RoomScene extends Phaser.Scene {
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private plate!: Phaser.GameObjects.Image;
   private door!: Phaser.GameObjects.Image;
+  private accumulator = 0;
   private plateCell!: Cell;
   private doorCell!: Cell;
 
@@ -41,13 +44,25 @@ export class RoomScene extends Phaser.Scene {
     this.createEchoButton();
   }
 
+  /**
+   * Pas de temps fixe : la simulation avance toujours de STEP (1/60 s),
+   * autant de fois que nécessaire, quelle que soit la fréquence d'affichage :
+   * mouvement, enregistrement et écho ne dépendent pas de la vitesse de l'appareil.
+   */
   update(_time: number, deltaMs: number): void {
-    const dt = Math.min(deltaMs / 1000, 0.05);
+    this.accumulator = Math.min(this.accumulator + deltaMs / 1000, MAX_STEPS_PER_FRAME * STEP);
+    while (this.accumulator >= STEP) {
+      this.accumulator -= STEP;
+      this.simulate(STEP);
+    }
+  }
+
+  private simulate(dt: number): void {
     this.movePlayer(dt);
-    this.recorder.update(dt, this.player.position);
+    this.recorder.record(this.player.position);
 
     if (this.echo) {
-      this.echo.update(dt);
+      this.echo.step(dt);
       if (this.echo.finished) {
         this.echo.destroy();
         this.echo = null;
@@ -58,14 +73,11 @@ export class RoomScene extends Phaser.Scene {
 
   private movePlayer(dt: number): void {
     this.velocity = stepVelocity(this.velocity, this.readInput(), dt);
-    const from = this.player.position;
-    const wanted = { x: from.x + this.velocity.x * dt, y: from.y + this.velocity.y * dt };
-    const to = moveAndCollide(this.room, from, PLAYER_HALF_SIZE, { x: wanted.x - from.x, y: wanted.y - from.y });
-    // Contre un mur, la vitesse sur l'axe bloqué tombe à zéro.
-    if (to.x !== wanted.x) this.velocity.x = 0;
-    if (to.y !== wanted.y) this.velocity.y = 0;
-    this.player.position = to;
-    this.player.refresh(dt);
+    this.player.position = moveAndCollide(this.room, this.player.position, PLAYER_HALF_SIZE, {
+      x: this.velocity.x * dt,
+      y: this.velocity.y * dt,
+    });
+    this.player.step(dt);
   }
 
   private readInput(): Vec2 {
@@ -85,29 +97,24 @@ export class RoomScene extends Phaser.Scene {
     this.echo = new Echo(this, samples);
   }
 
-  /** La porte s'ouvre tant que quelqu'un (joueur ou écho) est sur la plaque. */
+  /** La porte s'ouvre tant que quelqu'un (joueur ou écho) touche la plaque. */
   private updatePlateAndDoor(): void {
     const characters = [this.player, this.echo?.character].filter((c): c is Character => !!c);
-    const on = (cell: Cell) =>
-      characters.some((c) => {
-        const at = Room.cellAt(c.position.x, c.position.y);
-        return at.col === cell.col && at.row === cell.row;
-      });
-    const pressed = on(this.plateCell);
+    const touching = (cell: Cell, halfSize: number) =>
+      characters.some((c) => overlaps(c.position, PLAYER_HALF_SIZE, Room.center(cell), halfSize));
+    const pressed = touching(this.plateCell, PLATE_HALF_SIZE);
     // On ne referme pas la porte sur quelqu'un qui est dans l'encadrement.
-    this.room.doorOpen = pressed || (this.room.doorOpen && on(this.doorCell));
+    this.room.doorOpen = pressed || (this.room.doorOpen && touching(this.doorCell, TILE / 2));
     this.plate.setFrame(pressed ? FRAMES.plateDown : FRAMES.plateUp);
     this.door.setFrame(this.room.doorOpen ? FRAMES.doorOpen : FRAMES.doorClosed);
   }
 
   private drawRoom(): void {
-    const tile = (cell: Cell, frame: number) =>
-      this.add.image(Room.center(cell).x, Room.center(cell).y, SHEET_KEY, frame).setScale(TILE_SCALE).setDepth(-1);
-
-    this.room.forEachCell((char, col, row) => {
-      if (char === ' ') return;
-      tile({ col, row }, char === '#' ? FRAMES.wall : FRAMES.floor);
-    });
+    const tile = (cell: Cell, frame: number) => {
+      const { x, y } = Room.center(cell);
+      return this.add.image(x, y, SHEET_KEY, frame).setScale(TILE_SCALE).setDepth(-1);
+    };
+    this.room.forEachCell((_char, col, row) => tile({ col, row }, this.room.groundFrame(col, row)));
     this.plateCell = this.room.find('o');
     this.doorCell = this.room.find('D');
     this.plate = tile(this.plateCell, FRAMES.plateUp);
@@ -139,4 +146,9 @@ export class RoomScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(10_000);
   }
+}
+
+/** Deux carrés (centre + demi-côté) se chevauchent-ils ? */
+function overlaps(a: Vec2, aHalf: number, b: Vec2, bHalf: number): boolean {
+  return Math.abs(a.x - b.x) < aHalf + bHalf && Math.abs(a.y - b.y) < aHalf + bHalf;
 }

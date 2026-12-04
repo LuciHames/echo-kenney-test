@@ -1,19 +1,20 @@
-import { TILE } from './config';
+import { FRAMES, TILE } from './config';
 
 /**
  * Plan de la salle, une lettre par case de 48 unités :
- *  # mur   . sol   S départ du joueur   o plaque   D porte   (espace) vide
+ *  # mur   . sol   S départ du joueur   o plaque   D porte
+ * La première ligne est le haut du mur, la deuxième sa façade en briques.
  */
 const PLAN = [
-  '#############    ',
-  '#...........#    ',
-  '#...........#####',
-  '#...........#...#',
-  '#.S.........D...#',
-  '#...........#...#',
-  '#.........o.#####',
-  '#...........#    ',
-  '#############    ',
+  '#############',
+  '######D######',
+  '#...........#',
+  '#...........#',
+  '#.S.........#',
+  '#...........#',
+  '#........o..#',
+  '#...........#',
+  '#############',
 ];
 
 export interface Cell {
@@ -29,7 +30,7 @@ export class Room {
   doorOpen = false;
 
   charAt(col: number, row: number): string {
-    return PLAN[row]?.[col] ?? ' ';
+    return PLAN[row]?.[col] ?? '#';
   }
 
   find(char: string): Cell {
@@ -48,7 +49,21 @@ export class Room {
 
   isSolid(col: number, row: number): boolean {
     const c = this.charAt(col, row);
-    return c === '#' || c === ' ' || (c === 'D' && !this.doorOpen);
+    return c === '#' || (c === 'D' && !this.doorOpen);
+  }
+
+  /** Tuile de fond d'une case (mur ou sol) selon sa place dans la salle. */
+  groundFrame(col: number, row: number): number {
+    const last = { col: this.cols - 1, row: this.rows - 1 };
+    if (this.charAt(col, row) !== '#') {
+      const above = this.charAt(col, row - 1);
+      return above === '#' || above === 'D' ? FRAMES.floorShadow : FRAMES.floor;
+    }
+    if (row === 0) return col === 0 ? FRAMES.wallTopLeft : col === last.col ? FRAMES.wallTopRight : FRAMES.wallTop;
+    if (row === last.row) return col === 0 ? FRAMES.wallBottomLeft : col === last.col ? FRAMES.wallBottomRight : FRAMES.wallBottom;
+    if (col === 0) return FRAMES.wallLeft;
+    if (col === last.col) return FRAMES.wallRight;
+    return FRAMES.wallFace;
   }
 
   /** Centre d'une case, en unités du monde. */

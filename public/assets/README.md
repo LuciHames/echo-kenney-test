@@ -1,3 +1,3 @@
-Décompresser ici le pack Kenney Tiny Dungeon (CC0) : `public/assets/kenney_tiny-dungeon/`
-(doit contenir `Tilemap/tilemap_packed.png` et `License.txt`).
-Source : https://kenney.nl/assets/tiny-dungeon
+`kenney_tiny-dungeon/` : pack **Tiny Dungeon 1.0** de Kenney (licence CC0, voir `License.txt`),
+téléchargé depuis https://kenney.nl/assets/tiny-dungeon et décompressé tel quel
+(seuls les deux raccourcis internet `.url` ont été retirés).
