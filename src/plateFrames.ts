@@ -56,20 +56,7 @@ const PRESSED = [
   '................',
 ];
 
-/** Lueur au sol (24 × 8 px) affichée sous la plaque enfoncée ; dépasse autour des pieds. */
-const GLOW = [
-  '......GGGGGGGGGGGG......',
-  '...GGGGGGGGGGGGGGGGGG...',
-  '.GGGGGGGGGGGGGGGGGGGGGG.',
-  'GGGGGGGGGGGGGGGGGGGGGGGG',
-  'GGGGGGGGGGGGGGGGGGGGGGGG',
-  '.GGGGGGGGGGGGGGGGGGGGGG.',
-  '...GGGGGGGGGGGGGGGGGG...',
-  '......GGGGGGGGGGGG......',
-];
-
 export const PLATE_KEY = 'pressure-plate';
-export const PLATE_GLOW_KEY = 'pressure-plate-glow';
 export const PLATE_UP = 0;
 export const PLATE_DOWN = 1;
 
@@ -82,10 +69,6 @@ export function createPlateFrames(scene: Phaser.Scene): void {
     plate.add(i, 0, i * SOURCE_TILE, 0, SOURCE_TILE, SOURCE_TILE);
   });
   plate.refresh();
-
-  const glow = scene.textures.createCanvas(PLATE_GLOW_KEY, GLOW[0].length, GLOW.length)!;
-  paint(glow.context, GLOW, 0);
-  glow.refresh();
 }
 
 function paint(ctx: CanvasRenderingContext2D, rows: string[], offsetX: number): void {

@@ -36,8 +36,7 @@ Tuiles vérifiées sur la [planche numérotée](docs/planche-tuiles.png) et la c
 31/32 et 43/44 sont des **bassins de fontaine murale** (le haut est dans la tuile du dessus, 19/20) et 41
 une **grille à pointes** ; le pack n'a pas de plaque de pression. La plaque est donc dessinée pixel par pixel
 dans `src/plateFrames.ts`, avec les couleurs exactes du pack : une dalle de pierre lisse avec un carré gravé,
-en relief au repos ; enfoncée, elle descend au ras du sol, le carré s'allume en vert et une lueur verte au
-sol dépasse autour des pieds (visible même quand le joueur la cache). Les portes 45 (fermée) et 9 (ouverte)
+en relief au repos ; enfoncée, elle descend au ras du sol et le carré s'allume en vert. Les portes 45 (fermée) et 9 (ouverte)
 sont entières et se placent dans la façade, sous le haut du mur, comme dans l'exemple de Kenney.
 
 ![Plaque : au repos, enfoncée par le joueur, enfoncée par l'écho](docs/plaque-etats.png)
@@ -53,9 +52,12 @@ sont entières et se placent dans la façade, sous le haut du mur, comme dans l'
     jusqu'à 3,5 unités au milieu du pas, écrasement au contact (×1,07 / ×0,93) et étirement au milieu du pas
     (×0,95 / ×1,05), inclinaison jusqu'à 6° dans le sens du déplacement horizontal ;
   - *arrêt* (0,18 s) : le corps redescend, se tasse et bascule un peu en arrière avant de se redresser.
-- **Lisibilité** : contour sombre d'un pixel autour du personnage, ombre ovale au sol (elle reste au sol et
-  rétrécit quand le corps se relève). Les personnages du pack n'existent que de face : gauche et droite par
-  miroir, pas de vue de dos.
+- **Lisibilité** : le personnage est le chevalier 96, en armure grise. Le héros 85 avait la peau, les cheveux
+  et le pantalon de la couleur du sable (34 % de ses pixels proches du sol, contre 3 % pour le chevalier).
+  Une ombre ovale au sol l'ancre au sol (elle rétrécit quand le corps se relève). Les personnages du pack
+  n'existent que de face : gauche et droite par miroir, pas de vue de dos.
+
+![Contraste avec le sol : héros 85 et chevalier 96](docs/personnage-contraste.png)
 - **Écho** : version en niveaux de gris du personnage, teintée en cyan, alpha 0,55, avec la même ombre.
 - **Écran de téléphone** : le jeu remplit l'écran (mode `EXPAND`) ; la salle est centrée et le joystick et
   le bouton ÉCHO se rangent dans les marges (sur les côtés en paysage, dessous en portrait). Le décor est
@@ -74,8 +76,8 @@ sont entières et se placent dans la façade, sous le haut du mur, comme dans l'
 | `src/collision.ts` | Collision boîte / cases solides, axe par axe, aide aux coins |
 | `src/animation.ts` | États repos/démarrage/marche/arrêt, direction et pose (relevé, écrasement, inclinaison) d'après la vitesse réelle |
 | `src/Character.ts` | Affichage d'un personnage et de son ombre ; mesure sa vitesse réelle à chaque pas |
-| `src/walkFrames.ts` | Fabrique les images de marche (avec contour) à partir du sprite du pack |
-| `src/plateFrames.ts` | Dessine la plaque de pression (repos, enfoncée) et sa lueur, couleurs du pack |
+| `src/walkFrames.ts` | Fabrique les images de marche à partir du sprite du pack |
+| `src/plateFrames.ts` | Dessine la plaque de pression (repos, enfoncée), couleurs du pack |
 | `src/Recorder.ts` | Tampon circulaire : 60 positions/s pendant 20 s |
 | `src/Echo.ts` | Rejoue l'enregistrement, une position par pas, teinte cyan et transparence |
 | `src/Joystick.ts` | Joystick tactile à l'écran |

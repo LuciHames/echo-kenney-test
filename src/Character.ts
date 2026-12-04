@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { Animator } from './animation';
 import { FRAMES, TILE, TILE_SCALE } from './config';
 import type { Vec2 } from './movement';
-import { createWalkFrames, FEET_ORIGIN_Y } from './walkFrames';
+import { createWalkFrames } from './walkFrames';
 
 const FEET_Y = TILE / 2; // les pieds sont au bas de la case du personnage
 const SHADOW = { width: 42, height: 14, alpha: 0.45 };
@@ -26,7 +26,7 @@ export class Character {
     this.previous = { ...start };
     this.shadow = scene.add.ellipse(0, 0, SHADOW.width, SHADOW.height, 0x000000, SHADOW.alpha).setDepth(0);
     const texture = createWalkFrames(scene, FRAMES.hero, monochrome);
-    this.sprite = scene.add.sprite(0, 0, texture, 0).setOrigin(0.5, FEET_ORIGIN_Y);
+    this.sprite = scene.add.sprite(0, 0, texture, 0).setOrigin(0.5, 1); // posé sur ses pieds
     this.draw();
   }
 

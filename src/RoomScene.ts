@@ -4,14 +4,13 @@ import { moveAndCollide } from './collision';
 import { ECHO_DURATION, ECHO_TINT, FRAMES, SHEET_KEY, SHEET_PATH, SOURCE_TILE, STEP, TILE, TILE_SCALE } from './config';
 import { Echo } from './Echo';
 import { Joystick } from './Joystick';
-import { createPlateFrames, PLATE_DOWN, PLATE_GLOW_KEY, PLATE_KEY, PLATE_UP } from './plateFrames';
+import { createPlateFrames, PLATE_DOWN, PLATE_KEY, PLATE_UP } from './plateFrames';
 import { clampUnit, stepVelocity, type Vec2 } from './movement';
 import { Recorder } from './Recorder';
 import { Room, type Cell } from './room';
 
 const PLAYER_HALF_SIZE = 15; // boîte de collision de 30 × 30 unités
 const PLATE_HALF_SIZE = 21; // la dalle fait 14 px de large sur 16
-const PLATE_GLOW_ALPHA = 0.6; // assez opaque pour rester vert sur le sable orange
 const BUTTON_RADIUS = 44;
 const UI_MARGIN = 20;
 const MAX_STEPS_PER_FRAME = 5; // évite l'emballement si l'onglet a été en pause
@@ -25,7 +24,6 @@ export class RoomScene extends Phaser.Scene {
   private joystick!: Joystick;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private plate!: Phaser.GameObjects.Image;
-  private plateGlow!: Phaser.GameObjects.Image;
   private door!: Phaser.GameObjects.Image;
   private echoButton!: Phaser.GameObjects.Arc;
   private echoLabel!: Phaser.GameObjects.Text;
@@ -132,7 +130,6 @@ export class RoomScene extends Phaser.Scene {
     // On ne referme pas la porte sur quelqu'un qui est dans l'encadrement.
     this.room.doorOpen = pressed || (this.room.doorOpen && touching(this.doorCell, TILE / 2));
     this.plate.setFrame(pressed ? PLATE_DOWN : PLATE_UP);
-    this.plateGlow.setVisible(pressed);
     this.door.setFrame(this.room.doorOpen ? FRAMES.doorOpen : FRAMES.doorClosed);
   }
 
@@ -163,14 +160,6 @@ export class RoomScene extends Phaser.Scene {
     this.plateCell = this.room.find('o');
     this.doorCell = this.room.find('D');
     this.plate = tile(this.plateCell, PLATE_KEY, PLATE_UP);
-    // Lueur au sol quand la plaque est enfoncée : visible même si quelqu'un la cache.
-    const plateCenter = Room.center(this.plateCell);
-    this.plateGlow = this.add
-      .image(plateCenter.x, plateCenter.y + 15, PLATE_GLOW_KEY)
-      .setScale(TILE_SCALE)
-      .setAlpha(PLATE_GLOW_ALPHA)
-      .setDepth(-1.5) // sous la dalle, au-dessus du sol
-      .setVisible(false);
     this.door = tile(this.doorCell, SHEET_KEY, FRAMES.doorClosed);
   }
 

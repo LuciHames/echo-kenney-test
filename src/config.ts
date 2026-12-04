@@ -51,5 +51,5 @@ export const FRAMES = {
   wallBottomRight: 27,
   doorClosed: 45,
   doorOpen: 9,
-  hero: 85,
+  hero: 96, // chevalier en armure grise : se détache du sable orange (le héros 85 s’y confondait)
 } as const;
