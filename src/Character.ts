@@ -1,11 +1,14 @@
 import Phaser from 'phaser';
 import { Animator } from './animation';
-import { FRAMES, STRIDE, TILE_SCALE } from './config';
+import { FRAMES, TILE, TILE_SCALE } from './config';
 import type { Vec2 } from './movement';
-import { createWalkFrames, WALK_CYCLE } from './walkFrames';
+import { createWalkFrames, FEET_ORIGIN_Y } from './walkFrames';
+
+const FEET_Y = TILE / 2; // les pieds sont au bas de la case du personnage
+const SHADOW = { width: 42, height: 14, alpha: 0.45 };
 
 /**
- * Affichage d'un personnage (joueur ou écho).
+ * Affichage d'un personnage (joueur ou écho) : sprite + ombre au sol.
  * La position logique est fixée de l'extérieur à chaque pas de simulation ;
  * `step` mesure la vitesse réelle à partir du déplacement depuis le pas
  * précédent et met à jour l'animation. Joueur et écho utilisent donc
@@ -13,16 +16,18 @@ import { createWalkFrames, WALK_CYCLE } from './walkFrames';
  */
 export class Character {
   readonly sprite: Phaser.GameObjects.Sprite;
+  readonly shadow: Phaser.GameObjects.Ellipse;
   readonly animator = new Animator();
   position: Vec2;
   private previous: Vec2;
-  private distance = 0; // parcourue depuis le début de la marche
 
   constructor(scene: Phaser.Scene, start: Vec2, monochrome = false) {
     this.position = { ...start };
     this.previous = { ...start };
+    this.shadow = scene.add.ellipse(0, 0, SHADOW.width, SHADOW.height, 0x000000, SHADOW.alpha).setDepth(0);
     const texture = createWalkFrames(scene, FRAMES.hero, monochrome);
-    this.sprite = scene.add.sprite(start.x, start.y, texture, 0).setScale(TILE_SCALE);
+    this.sprite = scene.add.sprite(0, 0, texture, 0).setOrigin(0.5, FEET_ORIGIN_Y);
+    this.draw();
   }
 
   step(dt: number): void {
@@ -31,22 +36,40 @@ export class Character {
       y: (this.position.y - this.previous.y) / dt,
     };
     this.previous = { ...this.position };
-    this.animator.update(velocity);
-
-    // La cadence des pas suit la distance parcourue : pas de glissade à vitesse réduite.
-    const walking = this.animator.state === 'walk';
-    this.distance = walking ? this.distance + Math.hypot(velocity.x, velocity.y) * dt : 0;
+    this.animator.update(velocity, dt);
     this.draw();
   }
 
+  /** Change la transparence du personnage et de son ombre ensemble. */
+  setAlpha(alpha: number): this {
+    this.sprite.setAlpha(alpha);
+    this.shadow.setAlpha(alpha);
+    return this;
+  }
+
+  destroy(): void {
+    this.sprite.destroy();
+    this.shadow.destroy();
+  }
+
   private draw(): void {
-    const { state, direction } = this.animator;
-    const index = state === 'walk' ? Math.floor(this.distance / STRIDE) % WALK_CYCLE.length : 0;
-    this.sprite.setFrame(WALK_CYCLE[index]);
+    const { direction } = this.animator;
+    const pose = this.animator.pose();
+    const feet = { x: this.position.x, y: this.position.y + FEET_Y };
+
     // Le pack ne dessine les personnages que de face : gauche/droite par miroir,
     // haut/bas gardent le dernier côté regardé.
     if (direction === 'left') this.sprite.setFlipX(true);
     if (direction === 'right') this.sprite.setFlipX(false);
-    this.sprite.setPosition(this.position.x, this.position.y).setDepth(this.position.y);
+    this.sprite
+      .setFrame(pose.frame)
+      .setPosition(feet.x, feet.y - pose.lift)
+      .setScale(TILE_SCALE * pose.scaleX, TILE_SCALE * pose.scaleY)
+      .setAngle(pose.angle)
+      .setDepth(this.position.y);
+
+    // L'ombre reste au sol et rétrécit un peu quand le corps se relève.
+    const shrink = 1 - pose.lift / 25;
+    this.shadow.setPosition(feet.x, feet.y + 1).setScale(shrink);
   }
 }

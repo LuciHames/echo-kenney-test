@@ -3,7 +3,7 @@ import type { Vec2 } from './movement';
 import type { Room } from './room';
 
 /** Décalage maximal corrigé automatiquement pour passer une porte ou un coin. */
-const CORNER_HELP = 12;
+const CORNER_HELP = 20;
 
 /**
  * Déplace une boîte carrée (centre `pos`, demi-côté `half`) de `delta`

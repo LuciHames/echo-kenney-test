@@ -17,10 +17,13 @@ npm run preview  # sert le build
 
 - **Flèches** ou **joystick tactile** (poser le doigt dans la moitié gauche de l'écran) : se déplacer.
 - **Espace** ou bouton **ÉCHO** : un écho cyan rejoue les 20 dernières secondes de déplacement.
-- La **plaque** ouvre la **porte** tant que le joueur ou l'écho se tient dessus.
+- La **plaque** ouvre la **porte** tant que le joueur ou l'écho la touche.
 
-![Le joueur sur la plaque, la porte est ouverte](docs/capture-plaque.png)
-![L'écho cyan tient la plaque pendant que le joueur attend devant la porte](docs/capture-echo.png)
+Captures à la taille d'un téléphone (844 × 390 en paysage, 390 × 844 en portrait) :
+
+![Paysage : le joueur sur la plaque, la porte est ouverte](docs/telephone-paysage-plaque.png)
+![Paysage : l'écho cyan tient la plaque, le joueur passe la porte](docs/telephone-paysage-porte.png)
+![Portrait : joystick tactile](docs/telephone-portrait-joystick.png)
 
 ## Assets
 
@@ -29,20 +32,34 @@ Pack [Tiny Dungeon](https://kenney.nl/assets/tiny-dungeon) de Kenney (licence CC
 (tuiles de 16 px, affichées ×3 = 48 unités). Les numéros de tuiles utilisés sont regroupés dans `FRAMES`
 (`src/config.ts`).
 
+Tuiles vérifiées sur la [planche numérotée](docs/planche-tuiles.png) et la carte d'exemple du pack :
+31/32 et 43/44 ne sont pas des plaques mais des **bassins de fontaine murale** (le haut est dans la tuile
+du dessus, 19/20), d'où l'aspect coupé. La plaque est la tuile **41**, une dalle entière posée au sol ;
+enfoncée, elle s'abaisse d'un pixel et s'allume en vert. Les portes 45 (fermée) et 9 (ouverte) sont entières
+et se placent dans la façade, sous le haut du mur, comme dans l'exemple de Kenney.
+
 ## Choix techniques
 
 - **Pas de temps fixe** : la simulation avance toujours par pas de 1/60 s, quelle que soit la fréquence
-  d'affichage. L'écho enregistre une position par pas et en rejoue une par pas : il refait exactement le
-  même trajet, même sur un appareil lent.
-- **Animation de marche** : les personnages du pack n'ont qu'une image, de face. `src/walkFrames.ts` en
-  dérive deux images de pas (corps relevé d'un pixel, pied gauche ou droit levé). Le cycle est
-  neutre → pas gauche → neutre → pas droit, avec une image toutes les 20 unités parcourues. Gauche et droite
-  sont obtenues par miroir ; il n'y a pas de vue de dos.
-- **Écho** : version en niveaux de gris du personnage, teintée en cyan, alpha 0,55.
-- **Aide aux coins** : si l'on pousse contre un mur à moins de 12 unités d'une ouverture (la porte, par
-  exemple), le personnage glisse vers elle.
+  d'affichage. L'écho enregistre une position par pas et en rejoue une par pas.
+- **Animation** calculée à partir de la vitesse réelle mesurée à chaque pas, en quatre états :
+  - *repos* ;
+  - *démarrage* (0,12 s) : le personnage se tasse puis part, plus penché ;
+  - *marche* : images de pas (pied gauche / pied droit levé, une image toutes les 20 unités), corps relevé
+    jusqu'à 3,5 unités au milieu du pas, écrasement au contact (×1,07 / ×0,93) et étirement au milieu du pas
+    (×0,95 / ×1,05), inclinaison jusqu'à 6° dans le sens du déplacement horizontal ;
+  - *arrêt* (0,18 s) : le corps redescend, se tasse et bascule un peu en arrière avant de se redresser.
+- **Lisibilité** : contour sombre d'un pixel autour du personnage, ombre ovale au sol (elle reste au sol et
+  rétrécit quand le corps se relève). Les personnages du pack n'existent que de face : gauche et droite par
+  miroir, pas de vue de dos.
+- **Écho** : version en niveaux de gris du personnage, teintée en cyan, alpha 0,55, avec la même ombre.
+- **Écran de téléphone** : le jeu remplit l'écran (mode `EXPAND`) ; la salle est centrée et le joystick et
+  le bouton ÉCHO se rangent dans les marges (sur les côtés en paysage, dessous en portrait). Le décor est
+  dessiné dans une seule texture pour éviter les jointures entre tuiles à une échelle non entière.
+- **Aide aux coins** : si l'on pousse contre un mur à moins de 20 unités d'une ouverture (la porte), le
+  personnage glisse vers elle.
 
-![Cycle de marche](docs/capture-marche.png)
+![Démarrage, marche et arrêt](docs/marche-planche.png)
 
 ## Organisation du code
 
@@ -51,11 +68,11 @@ Pack [Tiny Dungeon](https://kenney.nl/assets/tiny-dungeon) de Kenney (licence CC
 | `src/config.ts` | Constantes : grille, vitesse, rampe, hystérésis, écho, tuiles |
 | `src/movement.ts` | Accélération / freinage progressifs (0 → 170 u/s en 0,1 s) |
 | `src/collision.ts` | Collision boîte / cases solides, axe par axe, aide aux coins |
-| `src/animation.ts` | Choix repos/marche et direction d'après la vitesse réelle, avec hystérésis |
-| `src/Character.ts` | Affichage d'un personnage ; mesure sa vitesse réelle à chaque pas |
-| `src/walkFrames.ts` | Fabrique les images de marche à partir du sprite du pack |
+| `src/animation.ts` | États repos/démarrage/marche/arrêt, direction et pose (relevé, écrasement, inclinaison) d'après la vitesse réelle |
+| `src/Character.ts` | Affichage d'un personnage et de son ombre ; mesure sa vitesse réelle à chaque pas |
+| `src/walkFrames.ts` | Fabrique les images de marche (avec contour) à partir du sprite du pack |
 | `src/Recorder.ts` | Tampon circulaire : 60 positions/s pendant 20 s |
 | `src/Echo.ts` | Rejoue l'enregistrement, une position par pas, teinte cyan et transparence |
 | `src/Joystick.ts` | Joystick tactile à l'écran |
 | `src/room.ts` | Plan de la salle (murs, sol, plaque, porte) |
-| `src/RoomScene.ts` | Scène : boucle à pas fixe, plaque et porte |
+| `src/RoomScene.ts` | Scène : boucle à pas fixe, plaque et porte, mise en page sur téléphone |

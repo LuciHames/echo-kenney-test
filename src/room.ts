@@ -55,6 +55,8 @@ export class Room {
   /** Tuile de fond d'une case (mur ou sol) selon sa place dans la salle. */
   groundFrame(col: number, row: number): number {
     const last = { col: this.cols - 1, row: this.rows - 1 };
+    // Sous la porte : la façade, pour qu'aucun bout de sol ne dépasse autour.
+    if (this.charAt(col, row) === 'D') return FRAMES.wallFace;
     if (this.charAt(col, row) !== '#') {
       const above = this.charAt(col, row - 1);
       return above === '#' || above === 'D' ? FRAMES.floorShadow : FRAMES.floor;

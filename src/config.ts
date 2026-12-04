@@ -27,6 +27,8 @@ export const ECHO_ALPHA = 0.55;
 
 /** Cycle de marche : une image toutes les STRIDE unités parcourues. */
 export const STRIDE = 20;
+/** Images du cycle (voir walkFrames.ts) : neutre, pied gauche levé, neutre, pied droit levé. */
+export const WALK_CYCLE = [0, 1, 0, 2];
 
 /**
  * Spritesheet Tiny Dungeon (Tilemap/tilemap_packed.png : 12 × 11 tuiles de 16 px).
@@ -47,8 +49,7 @@ export const FRAMES = {
   wallBottomLeft: 25,
   wallBottom: 26,
   wallBottomRight: 27,
-  plateUp: 31,
-  plateDown: 32, // plaque enfoncée (lueur verte)
+  plate: 41, // dalle au sol, entière dans sa tuile (31/32 sont des bassins de fontaine murale)
   doorClosed: 45,
   doorOpen: 9,
   hero: 85,

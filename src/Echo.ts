@@ -13,7 +13,7 @@ export class Echo {
 
   constructor(scene: Phaser.Scene, private readonly samples: Vec2[]) {
     this.character = new Character(scene, samples[0], true);
-    this.character.sprite.setTint(ECHO_TINT).setAlpha(ECHO_ALPHA);
+    this.character.setAlpha(ECHO_ALPHA).sprite.setTint(ECHO_TINT);
   }
 
   get finished(): boolean {
@@ -27,6 +27,6 @@ export class Echo {
   }
 
   destroy(): void {
-    this.character.sprite.destroy();
+    this.character.destroy();
   }
 }
