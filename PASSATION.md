@@ -61,7 +61,48 @@ Le moteur historique a déjà ses plaques, sas, trous noirs, créatures, etc. Le
    (geste ponctuel, différent d'une plaque tenue), **montrer un objet** pour les scènes.
 5. Décor : tester les tilesets du pack (sol, murs, village) pour un style cohérent avec les personnages.
 
-## 5. Ce qui n'a pas été fait
+## 6. Ce que le joueur pourrait faire en plus
+
+**Avec les personnages actuels** (planche classique : saut, bras levés, signe) : sauter un petit vide ou
+descendre d'un rebord, soulever ou montrer un objet, faire signe à un gardien.
+
+**Avec le personnage « Animation V2 »** (pack complet, d'après l'annonce du pack) :
+
+| Geste | Usage possible dans un casse-tête |
+| --- | --- |
+| Ramasser / poser | Porter une clé, une gemme, un poids ; le déposer ailleurs (socle, autre côté d'une grille) |
+| Présenter un objet | Montrer la carte à une porte gravée, la page à un personnage (scènes) |
+| Escalader | Murets, étages, chemins hauts et bas |
+| Rouler | Passer sous un obstacle bas, franchir une case vite au passage d'une sentinelle |
+| Nager | Traverser un bassin quand l'eau est assez basse (pompe, vanne) |
+| Outil (animation d'attaque) | Actionner un levier, casser des ronces, frapper un gong, allumer une torche |
+| Impact / chute | Retour clair quand un danger attrape le joueur |
+
+**Nouvelles interactions** : levier (geste ponctuel qui bascule un état, ≠ plaque tenue), tirer une
+pierre (animation à dessiner), objet lourd qui ralentit, caillou lancé qui attire une créature, lampe,
+coffre / passage secret, dialogue.
+
+**Nouveaux pouvoirs de l'écho**, rendus possibles par l'enregistrement des gestes :
+- l'écho actionne un levier au moment exact où le joueur l'a fait (séquences programmées) ;
+- l'écho salue un gardien à la place du joueur ;
+- **signal par salut** : l'écho attend que le joueur salue pour repartir ;
+- l'écho pousse « dans le vide » quand la pierre n'est plus là (indice visuel, déjà le cas).
+
+Sélection proposée, dans l'ordre : **ramasser / poser**, **levier rejoué par l'écho**, **escalader**,
+**signal par salut**, **nager quand le bassin baisse**.
+
+## 7. Casting
+
+Le dépôt GitHub du pack ne contient que 4 personnages : samouraï bleu (utilisé), samouraï vert et ninja
+bleu (copiés), cochon (2 images). Planche : `docs/casting-disponible.png`. Les trois humains ont tous
+les mêmes poses (4 directions, marche, pousser, saut, salut, bras levés), mais leur style ninja /
+samouraï ne correspond pas au casting du jeu.
+
+Le pack complet (itch.io) annonce plus de 50 personnages, plus de 30 monstres, des animaux et le
+personnage Animation V2. À faire : envoyer le dossier `Actor` du pack (compressé, < 25 Mo) dans le
+dépôt, faire une planche de tout le casting, puis attribuer les rôles (héros, alliés, animaux, créatures).
+
+## 8. Ce qui n'a pas été fait
 
 - Pas de lecture du code source du jeu principal : seule une version compilée est sur GitHub.
   Rien n'y a été modifié.
