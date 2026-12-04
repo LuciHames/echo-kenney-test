@@ -49,7 +49,6 @@ export const FRAMES = {
   wallBottomLeft: 25,
   wallBottom: 26,
   wallBottomRight: 27,
-  plate: 41, // dalle au sol, entière dans sa tuile (31/32 sont des bassins de fontaine murale)
   doorClosed: 45,
   doorOpen: 9,
   hero: 85,

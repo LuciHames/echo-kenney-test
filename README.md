@@ -33,10 +33,14 @@ Pack [Tiny Dungeon](https://kenney.nl/assets/tiny-dungeon) de Kenney (licence CC
 (`src/config.ts`).
 
 Tuiles vérifiées sur la [planche numérotée](docs/planche-tuiles.png) et la carte d'exemple du pack :
-31/32 et 43/44 ne sont pas des plaques mais des **bassins de fontaine murale** (le haut est dans la tuile
-du dessus, 19/20), d'où l'aspect coupé. La plaque est la tuile **41**, une dalle entière posée au sol ;
-enfoncée, elle s'abaisse d'un pixel et s'allume en vert. Les portes 45 (fermée) et 9 (ouverte) sont entières
-et se placent dans la façade, sous le haut du mur, comme dans l'exemple de Kenney.
+31/32 et 43/44 sont des **bassins de fontaine murale** (le haut est dans la tuile du dessus, 19/20) et 41
+une **grille à pointes** ; le pack n'a pas de plaque de pression. La plaque est donc dessinée pixel par pixel
+dans `src/plateFrames.ts`, avec les couleurs exactes du pack : une dalle de pierre lisse avec un carré gravé,
+en relief au repos ; enfoncée, elle descend au ras du sol, le carré s'allume en vert et une lueur verte au
+sol dépasse autour des pieds (visible même quand le joueur la cache). Les portes 45 (fermée) et 9 (ouverte)
+sont entières et se placent dans la façade, sous le haut du mur, comme dans l'exemple de Kenney.
+
+![Plaque : au repos, enfoncée par le joueur, enfoncée par l'écho](docs/plaque-etats.png)
 
 ## Choix techniques
 
@@ -71,6 +75,7 @@ et se placent dans la façade, sous le haut du mur, comme dans l'exemple de Kenn
 | `src/animation.ts` | États repos/démarrage/marche/arrêt, direction et pose (relevé, écrasement, inclinaison) d'après la vitesse réelle |
 | `src/Character.ts` | Affichage d'un personnage et de son ombre ; mesure sa vitesse réelle à chaque pas |
 | `src/walkFrames.ts` | Fabrique les images de marche (avec contour) à partir du sprite du pack |
+| `src/plateFrames.ts` | Dessine la plaque de pression (repos, enfoncée) et sa lueur, couleurs du pack |
 | `src/Recorder.ts` | Tampon circulaire : 60 positions/s pendant 20 s |
 | `src/Echo.ts` | Rejoue l'enregistrement, une position par pas, teinte cyan et transparence |
 | `src/Joystick.ts` | Joystick tactile à l'écran |
