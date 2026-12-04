@@ -61,7 +61,7 @@ Le moteur historique a déjà ses plaques, sas, trous noirs, créatures, etc. Le
    (geste ponctuel, différent d'une plaque tenue), **montrer un objet** pour les scènes.
 5. Décor : tester les tilesets du pack (sol, murs, village) pour un style cohérent avec les personnages.
 
-## 6. Ce que le joueur pourrait faire en plus
+## 5. Ce que le joueur pourrait faire en plus
 
 **Avec les personnages actuels** (planche classique : saut, bras levés, signe) : sauter un petit vide ou
 descendre d'un rebord, soulever ou montrer un objet, faire signe à un gardien.
@@ -91,7 +91,7 @@ coffre / passage secret, dialogue.
 Sélection proposée, dans l'ordre : **ramasser / poser**, **levier rejoué par l'écho**, **escalader**,
 **signal par salut**, **nager quand le bassin baisse**.
 
-## 7. Casting
+## 6. Casting
 
 Le dépôt GitHub du pack ne contient que 4 personnages : samouraï bleu (utilisé), samouraï vert et ninja
 bleu (copiés), cochon (2 images). Planche : `docs/casting-disponible.png`. Les trois humains ont tous
@@ -102,7 +102,7 @@ Le pack complet (itch.io) annonce plus de 50 personnages, plus de 30 monstres, d
 personnage Animation V2. À faire : envoyer le dossier `Actor` du pack (compressé, < 25 Mo) dans le
 dépôt, faire une planche de tout le casting, puis attribuer les rôles (héros, alliés, animaux, créatures).
 
-## 8. Ce qui n'a pas été fait
+## 7. Ce qui n'a pas été fait
 
 - Pas de lecture du code source du jeu principal : seule une version compilée est sur GitHub.
   Rien n'y a été modifié.
