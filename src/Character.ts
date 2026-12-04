@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
-import { Animator } from './animation';
-import { FRAMES, TILE, TILE_SCALE } from './config';
+import { Animator, type Action, type Direction } from './animation';
+import { characterTexture } from './characterSheet';
+import { TILE, TILE_SCALE } from './config';
 import type { Vec2 } from './movement';
-import { createWalkFrames } from './walkFrames';
 
 const FEET_Y = TILE / 2; // les pieds sont au bas de la case du personnage
 const SHADOW = { width: 42, height: 14, alpha: 0.45 };
@@ -25,18 +25,18 @@ export class Character {
     this.position = { ...start };
     this.previous = { ...start };
     this.shadow = scene.add.ellipse(0, 0, SHADOW.width, SHADOW.height, 0x000000, SHADOW.alpha).setDepth(0);
-    const texture = createWalkFrames(scene, FRAMES.hero, monochrome);
-    this.sprite = scene.add.sprite(0, 0, texture, 0).setOrigin(0.5, 1); // posé sur ses pieds
+    this.sprite = scene.add.sprite(0, 0, characterTexture(scene, monochrome), 0).setOrigin(0.5, 1); // posé sur ses pieds
     this.draw();
   }
 
-  step(dt: number): void {
+  /** `action` et `facing` : geste en cours et côté vers lequel il est fait. */
+  step(dt: number, action: Action = 'none', facing?: Direction): void {
     const velocity = {
       x: (this.position.x - this.previous.x) / dt,
       y: (this.position.y - this.previous.y) / dt,
     };
     this.previous = { ...this.position };
-    this.animator.update(velocity, dt);
+    this.animator.update(velocity, dt, action, facing);
     this.draw();
   }
 
@@ -53,14 +53,9 @@ export class Character {
   }
 
   private draw(): void {
-    const { direction } = this.animator;
     const pose = this.animator.pose();
     const feet = { x: this.position.x, y: this.position.y + FEET_Y };
 
-    // Le pack ne dessine les personnages que de face : gauche/droite par miroir,
-    // haut/bas gardent le dernier côté regardé.
-    if (direction === 'left') this.sprite.setFlipX(true);
-    if (direction === 'right') this.sprite.setFlipX(false);
     this.sprite
       .setFrame(pose.frame)
       .setPosition(feet.x, feet.y - pose.lift)
